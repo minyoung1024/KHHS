@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>전달사항 관리</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+<style>
+:root{
+  --bg:#F3F4F1; --surface:#FFFFFF; --ink:#15181C; --muted:#6E7581;
+  --line:#DBDED8; --accent:#1B3A94; --alert:#A8232A;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard",-apple-system,system-ui,sans-serif;
+  line-height:1.6;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px 160px;}
+
+.head{padding:40px 0 20px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--muted);margin:0 0 8px;}
+.head h1{font-size:24px;font-weight:750;letter-spacing:-.03em;margin:0;}
+.head a{font-family:var(--mono);font-size:12px;color:var(--accent);text-decoration:none;}
+.head a:hover{text-decoration:underline;}
+
+h2.sect{
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);
+  font-weight:500;margin:34px 0 14px;
+}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px;}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.full{grid-column:1/-1;}
+label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);}
+input[type=text],input[type=password],input[type=date],textarea,select{
+  font:inherit;font-size:14px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line);border-radius:3px;padding:9px 11px;width:100%;
+}
+input[type=date]{font-family:var(--mono);}
+textarea{resize:vertical;min-height:76px;line-height:1.55;}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent;}
+
+.btn{
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  padding:10px 18px;border-radius:3px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;transition:opacity .15s ease;
+}
+.btn:hover{opacity:.86;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn.ghost{background:transparent;color:var(--ink);}
+.btn.small{font-size:12px;padding:6px 12px;font-weight:500;}
+.btn.danger{border-color:var(--alert);color:var(--alert);background:transparent;}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.65;}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
+.check input{width:15px;height:15px;accent-color:var(--ink);}
+
+/* 공지 카드 */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:4px;
+  padding:18px;margin-bottom:14px;
+}
+.card.urgent{border-left:3px solid var(--alert);}
+.card-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.card-no{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.08em;}
+.card-actions{display:flex;gap:6px;}
+
+.bar{
+  position:fixed;left:0;right:0;bottom:0;background:var(--surface);
+  border-top:1px solid var(--line);padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.bar-inner{max-width:760px;margin:0 auto;width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.status{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.status.ok{color:var(--accent);}
+.status.err{color:var(--alert);}
+
+.hidden{display:none !important;}
+@media (max-width:560px){
+  .wrap{padding:0 18px 150px;}
+  .grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <p class="kicker">ADMIN</p>
+      <h1>전달사항 관리</h1>
+    </div>
+    <a href="index.html" target="_blank">사이트 보기 ↗</a>
+  </header>
+
+  <!-- 1. 연결 -->
+  <h2 class="sect">저장소 연결</h2>
+  <div class="panel">
+    <div class="grid">
+      <div class="field">
+        <label for="owner">GITHUB 아이디</label>
+        <input type="text" id="owner" placeholder="minyoung1024" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="repo">저장소 이름</label>
+        <input type="text" id="repo" placeholder="class-notice" autocomplete="off">
+      </div>
+      <div class="field full">
+        <label for="token">액세스 토큰</label>
+        <input type="password" id="token" placeholder="github_pat_..." autocomplete="off">
+      </div>
+      <div class="field full">
+        <div class="check">
+          <input type="checkbox" id="remember">
+          <label for="remember" style="font-family:inherit;font-size:13px;letter-spacing:0;">
+            이 브라우저에 토큰 저장 (본인 기기에서만 체크하세요)
+          </label>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button class="btn" id="connect">불러오기</button>
+      <span class="status" id="conn-status"></span>
+    </div>
+    <p class="note">
+      토큰이 없다면
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"
+         style="color:var(--accent);">여기서 발급</a>하세요.
+      Repository access 에서 이 저장소 하나만 선택하고,
+      Permissions → Repository permissions → Contents 를 Read and write 로 바꾸면 됩니다.
+      토큰은 이 브라우저 밖으로 나가지 않고 GitHub로만 전송됩니다.
+    </p>
+  </div>
+
+  <!-- 2. 편집 -->
+  <div id="editor" class="hidden">
+    <h2 class="sect">학급 이름</h2>
+    <div class="panel">
+      <div class="field">
+        <input type="text" id="class-name" placeholder="3학년 2반">
+      </div>
+    </div>
+
+    <h2 class="sect">공지 <span id="count"></span></h2>
+    <div id="cards"></div>
+    <button class="btn ghost" id="add">+ 공지 추가</button>
+  </div>
+</div>
+
+<div class="bar hidden" id="bar">
+  <div class="bar-inner">
+    <span class="status" id="save-status">불러온 상태</span>
+    <button class="btn" id="save">저장하고 게시</button>
+  </div>
+</div>
+
+<script>
+const API = "https://api.github.com";
+const PATH = "notices.json";
+const BRANCH = "main";
+
+const $ = id => document.getElementById(id);
+const state = { token:"", owner:"", repo:"", sha:null, data:{ class_name:"", notices:[] }, dirty:false };
+
+/* ---------- 저장소 자동 감지 ---------- */
+(function detect(){
+  const host = location.hostname;
+  if (host.endsWith("github.io")){
+    $("owner").value = host.replace(".github.io","");
+    const seg = location.pathname.split("/").filter(Boolean);
+    if (seg.length) $("repo").value = seg[0];
+  }
+  try{
+    const saved = JSON.parse(localStorage.getItem("notice-admin") || "{}");
+    if (saved.owner) $("owner").value = saved.owner;
+    if (saved.repo)  $("repo").value  = saved.repo;
+    if (saved.token){ $("token").value = saved.token; $("remember").checked = true; }
+  }catch(e){}
+})();
+
+function persist(){
+  try{
+    const payload = { owner:$("owner").value.trim(), repo:$("repo").value.trim() };
+    if ($("remember").checked) payload.token = $("token").value.trim();
+    localStorage.setItem("notice-admin", JSON.stringify(payload));
+  }catch(e){}
+}
+
+/* ---------- base64 (한글 안전) ---------- */
+function b64encode(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function b64decode(b64){
+  const bin = atob(b64.replace(/\s/g, ""));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+function setStatus(el, text, kind){
+  el.textContent = text;
+  el.className = "status" + (kind ? " " + kind : "");
+}
+
+function headers(){
+  return { Authorization: "Bearer " + state.token, Accept: "application/vnd.github+json" };
+}
+function contentsUrl(){
+  return `${API}/repos/${state.owner}/${state.repo}/contents/${PATH}`;
+}
+
+/* ---------- 불러오기 ---------- */
+$("connect").addEventListener("click", async () => {
+  state.owner = $("owner").value.trim();
+  state.repo  = $("repo").value.trim();
+  state.token = $("token").value.trim();
+
+  if (!state.owner || !state.repo || !state.token){
+    setStatus($("conn-status"), "세 항목을 모두 입력하세요", "err");
+    return;
+  }
+
+  setStatus($("conn-status"), "연결 중...");
+  try{
+    const res = await fetch(contentsUrl() + "?ref=" + BRANCH, { headers: headers() });
+
+    if (res.status === 404){
+      state.sha = null;
+      state.data = { class_name:"3학년 2반", notices:[] };
+      setStatus($("conn-status"), "notices.json 없음 — 새로 만듭니다", "ok");
+    } else if (res.status === 401){
+      setStatus($("conn-status"), "토큰이 올바르지 않습니다", "err"); return;
+    } else if (res.status === 403){
+      setStatus($("conn-status"), "권한 부족 — Contents 를 Read and write 로 설정하세요", "err"); return;
+    } else if (!res.ok){
+      setStatus($("conn-status"), "오류 " + res.status, "err"); return;
+    } else {
+      const json = await res.json();
+      state.sha = json.sha;
+      state.data = JSON.parse(b64decode(json.content));
+      if (!Array.isArray(state.data.notices)) state.data.notices = [];
+      setStatus($("conn-status"), `연결됨 · 공지 ${state.data.notices.length}건`, "ok");
+    }
+  }catch(e){
+    setStatus($("conn-status"), "네트워크 오류", "err"); return;
+  }
+
+  persist();
+  $("class-name").value = state.data.class_name || "";
+  $("editor").classList.remove("hidden");
+  $("bar").classList.remove("hidden");
+  render();
+});
+
+/* ---------- 편집 ---------- */
+function markDirty(){
+  state.dirty = true;
+  setStatus($("save-status"), "저장하지 않은 변경사항 있음");
+}
+
+$("class-name").addEventListener("input", e => {
+  state.data.class_name = e.target.value;
+  markDirty();
+});
+
+$("add").addEventListener("click", () => {
+  const today = new Date();
+  const iso = today.getFullYear() + "-" +
+    String(today.getMonth()+1).padStart(2,"0") + "-" +
+    String(today.getDate()).padStart(2,"0");
+  state.data.notices.unshift({ date: iso, tag:"", title:"", body:"", due:"", items:[], urgent:false });
+  markDirty();
+  render();
+  const first = document.querySelector(".card input[data-key='title']");
+  if (first) first.focus();
+});
+
+function render(){
+  const box = $("cards");
+  box.innerHTML = "";
+  $("count").textContent = state.data.notices.length + "건";
+
+  state.data.notices.forEach((n, i) => {
+    const card = document.createElement("div");
+    card.className = "card" + (n.urgent ? " urgent" : "");
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-no">${String(i+1).padStart(2,"0")}</span>
+        <div class="card-actions">
+          <button class="btn ghost small" data-act="up" ${i===0?"disabled":""}>위로</button>
+          <button class="btn danger small" data-act="del">삭제</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label>올린 날짜</label>
+          <input type="date" data-key="date" value="${n.date || ""}">
+        </div>
+        <div class="field">
+          <label>일정 · 마감일 (선택)</label>
+          <input type="date" data-key="due" value="${n.due || ""}">
+        </div>
+        <div class="field">
+          <label>분류</label>
+          <input type="text" data-key="tag" value="${(n.tag||"").replace(/"/g,"&quot;")}" placeholder="수행평가 / 시험 / 안내">
+        </div>
+        <div class="field">
+          <label>강조</label>
+          <div class="check" style="height:38px;">
+            <input type="checkbox" data-key="urgent" ${n.urgent ? "checked":""}>
+            <span style="font-size:13px;">중요 표시 (D-3 이내는 자동)</span>
+          </div>
+        </div>
+        <div class="field full">
+          <label>제목</label>
+          <input type="text" data-key="title" value="${(n.title||"").replace(/"/g,"&quot;")}">
+        </div>
+        <div class="field full">
+          <label>내용</label>
+          <textarea data-key="body">${(n.body||"").replace(/</g,"&lt;")}</textarea>
+        </div>
+        <div class="field full">
+          <label>준비물 (한 줄에 하나씩, 선택)</label>
+          <textarea data-key="items" style="min-height:58px;">${(n.items||[]).join("\n").replace(/</g,"&lt;")}</textarea>
+        </div>
+      </div>`;
+
+    card.querySelectorAll("[data-key]").forEach(el => {
+      el.addEventListener("input", () => {
+        const key = el.dataset.key;
+        if (key === "urgent") { n.urgent = el.checked; card.classList.toggle("urgent", el.checked); }
+        else if (key === "items") { n.items = el.value.split("\n").map(s => s.trim()).filter(Boolean); }
+        else n[key] = el.value;
+        markDirty();
+      });
+      if (el.type === "checkbox") el.addEventListener("change", () => markDirty());
+    });
+
+    card.querySelector("[data-act='del']").addEventListener("click", () => {
+      if (!confirm(`${i+1}번 공지를 삭제할까요?`)) return;
+      state.data.notices.splice(i,1);
+      markDirty();
+      render();
+    });
+    card.querySelector("[data-act='up']").addEventListener("click", () => {
+      if (i === 0) return;
+      const [m] = state.data.notices.splice(i,1);
+      state.data.notices.splice(i-1,0,m);
+      markDirty();
+      render();
+    });
+
+    box.appendChild(card);
+  });
+}
+
+/* ---------- 저장 ---------- */
+$("save").addEventListener("click", async () => {
+  const bad = state.data.notices.findIndex(n => !n.date || !(n.title||"").trim());
+  if (bad !== -1){
+    setStatus($("save-status"), `${bad+1}번 공지에 날짜나 제목이 비어 있습니다`, "err");
+    return;
+  }
+
+  const stamp = new Date().toLocaleString("ko-KR", {
+    timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", hour12:false
+  });
+
+  const payload = {
+    class_name: state.data.class_name || "우리 반",
+    updated: stamp,
+    notices: state.data.notices.map(n => {
+      const o = { date:n.date, title:n.title.trim() };
+      if (n.due) o.due = n.due;
+      if (n.tag && n.tag.trim()) o.tag = n.tag.trim();
+      if (n.body && n.body.trim()) o.body = n.body.trim();
+      if (n.items && n.items.length) o.items = n.items;
+      if (n.urgent) o.urgent = true;
+      return o;
+    })
+  };
+
+  $("save").disabled = true;
+  setStatus($("save-status"), "저장 중...");
+
+  const body = {
+    message: "전달사항 갱신",
+    content: b64encode(JSON.stringify(payload, null, 2) + "\n"),
+    branch: BRANCH
+  };
+  if (state.sha) body.sha = state.sha;
+
+  try{
+    const res = await fetch(contentsUrl(), {
+      method:"PUT", headers:{ ...headers(), "Content-Type":"application/json" },
+      body: JSON.stringify(body)
+    });
+    const json = await res.json();
+
+    if (res.ok){
+      state.sha = json.content.sha;
+      state.dirty = false;
+      setStatus($("save-status"), "게시 완료 · 사이트 반영까지 1분 정도", "ok");
+    } else if (res.status === 409){
+      setStatus($("save-status"), "다른 곳에서 먼저 수정됨 — 새로고침 후 다시 불러오세요", "err");
+    } else {
+      setStatus($("save-status"), "실패 " + res.status + " · " + (json.message || ""), "err");
+    }
+  }catch(e){
+    setStatus($("save-status"), "네트워크 오류", "err");
+  }
+  $("save").disabled = false;
+});
+
+window.addEventListener("beforeunload", e => {
+  if (state.dirty){ e.preventDefault(); e.returnValue = ""; }
+});
+</script>
+</body>
+</html>
