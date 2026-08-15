@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3학년 2반 전달사항</title>
+<meta name="description" content="학급 전달사항 및 일정 안내">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+<style>
+:root{
+  --bg:#F3F4F1;
+  --surface:#FFFFFF;
+  --ink:#15181C;
+  --muted:#6E7581;
+  --line:#DBDED8;
+  --accent:#1B3A94;
+  --alert:#A8232A;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  line-height:1.62;letter-spacing:-.011em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 24px 96px;}
+
+/* ---------- 헤드 ---------- */
+.head{padding:44px 0 22px;border-bottom:1px solid var(--line);}
+.kicker{
+  font-family:var(--mono);font-size:11px;font-weight:500;
+  letter-spacing:.22em;color:var(--muted);margin:0 0 10px;
+}
+.head h1{font-size:27px;font-weight:750;letter-spacing:-.03em;margin:0;}
+.datestamp{font-family:var(--mono);font-size:12px;color:var(--muted);margin:8px 0 0;}
+
+/* ---------- 다음 일정 ---------- */
+.next{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:18px 0;border-bottom:1px solid var(--line);
+}
+.next-label{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  color:var(--muted);flex:none;
+}
+.next-title{font-size:15px;font-weight:600;flex:1 1 220px;word-break:keep-all;}
+.next-dday{
+  font-family:var(--mono);font-size:23px;font-weight:600;
+  letter-spacing:-.02em;color:var(--accent);
+}
+.next-dday.near{color:var(--alert);}
+
+/* ---------- 분류 탭 ---------- */
+.tabs{display:flex;gap:22px;flex-wrap:wrap;padding:20px 0 4px;}
+.tab{
+  font:inherit;font-size:14px;font-weight:500;color:var(--muted);
+  background:none;border:0;border-bottom:2px solid transparent;
+  padding:4px 0;cursor:pointer;transition:color .14s ease;
+}
+.tab:hover{color:var(--ink);}
+.tab[aria-pressed="true"]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink);}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+/* ---------- 목록 ---------- */
+.list{list-style:none;margin:0;padding:0;}
+.row{
+  display:grid;grid-template-columns:70px 1fr;
+  padding:26px 0;border-bottom:1px solid var(--line);
+  opacity:0;transform:translateY(6px);
+  animation:rise .4s ease forwards;
+}
+@keyframes rise{to{opacity:1;transform:none;}}
+
+.rail{font-family:var(--mono);font-size:13px;color:var(--muted);padding-top:2px;}
+.rail .d{display:block;font-weight:500;color:var(--ink);letter-spacing:-.02em;}
+.rail .w{display:block;font-size:11px;margin-top:2px;}
+
+.body{position:relative;padding-left:24px;border-left:1px solid var(--line);}
+.body::before{
+  content:"";position:absolute;left:-3.5px;top:9px;
+  width:6px;height:6px;border-radius:50%;background:var(--muted);
+}
+.row.is-urgent .body::before{background:var(--alert);}
+
+.meta{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  color:var(--muted);margin-bottom:7px;
+}
+.meta .tag{color:var(--accent);font-weight:600;}
+.row.is-urgent .meta .tag{color:var(--alert);}
+.meta .sep{opacity:.4;}
+.meta .dday{font-weight:600;color:var(--ink);}
+.row.is-urgent .meta .dday{color:var(--alert);}
+
+.row h2{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0 0 7px;word-break:keep-all;}
+.row p{margin:0;font-size:15px;color:#3A4049;white-space:pre-line;word-break:keep-all;}
+
+.items{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;}
+.items li{display:flex;align-items:center;gap:9px;font-size:14px;}
+.items input{
+  appearance:none;-webkit-appearance:none;
+  width:15px;height:15px;flex:none;margin:0;
+  border:1.5px solid var(--muted);border-radius:2px;background:var(--surface);
+  cursor:pointer;position:relative;
+}
+.items input:checked{background:var(--ink);border-color:var(--ink);}
+.items input:checked::after{
+  content:"";position:absolute;left:4px;top:1px;
+  width:4px;height:8px;border:solid #fff;border-width:0 1.6px 1.6px 0;
+  transform:rotate(42deg);
+}
+.items input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.items input:checked + span{color:var(--muted);text-decoration:line-through;}
+
+.empty{
+  padding:44px 0;text-align:center;color:var(--muted);font-size:14px;
+  border-bottom:1px solid var(--line);
+}
+
+footer{
+  margin-top:28px;font-family:var(--mono);font-size:11px;
+  color:var(--muted);letter-spacing:.04em;line-height:1.8;
+}
+
+@media (max-width:560px){
+  .wrap{padding:0 18px 72px;}
+  .row{grid-template-columns:1fr;gap:8px;}
+  .rail{display:flex;gap:8px;align-items:baseline;}
+  .rail .w{margin:0;}
+  .body{padding-left:0;border-left:0;}
+  .body::before{display:none;}
+  .next-dday{font-size:20px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;}
+  .row{opacity:1;transform:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <p class="kicker">CLASS NOTICE</p>
+    <h1 id="klass"></h1>
+    <p class="datestamp" id="today"></p>
+  </header>
+
+  <section class="next" id="next" hidden>
+    <span class="next-label">다음 일정</span>
+    <span class="next-title" id="next-title"></span>
+    <span class="next-dday" id="next-dday"></span>
+  </section>
+
+  <nav class="tabs" id="tabs" aria-label="분류"></nav>
+  <ol class="list" id="list"></ol>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const CLASS_NAME = "3학년 2반";
+const NOTICES = [
+  {
+    "date": "2026-08-17",
+    "due": "2026-08-21",
+    "tag": "수행평가",
+    "title": "국어 발표 수행평가 순서 확정",
+    "body": "1~12번은 금요일 5교시, 13번부터는 6교시입니다.\n대본은 당일 아침까지 클래스룸에 제출하세요. 미제출은 감점 처리됩니다.",
+    "items": [
+      "발표 대본",
+      "USB 또는 클라우드 자료"
+    ]
+  },
+  {
+    "date": "2026-08-16",
+    "due": "2026-08-26",
+    "tag": "시험",
+    "title": "9월 모의고사 대비 자율학습 신청",
+    "body": "26일까지 담임에게 신청서를 제출한 학생만 참여 가능합니다. 장소는 3층 자습실입니다."
+  },
+  {
+    "date": "2026-08-14",
+    "tag": "안내",
+    "title": "교실 에어컨 필터 교체로 다음 주 화요일 조회는 강당에서 진행합니다",
+    "body": "8시 20분까지 강당 3열로 모이세요."
+  }
+];
+const BUILT_AT = "2026.08.15 19:33";
+
+const WEEK = ["일","월","화","수","목","금","토"];
+const pad = n => String(n).padStart(2,"0");
+const toDate = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const midnight = dt => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+const daysLeft = s => Math.round((midnight(toDate(s)) - midnight(new Date())) / 86400000);
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+document.title = CLASS_NAME + " 전달사항";
+document.getElementById("klass").textContent = CLASS_NAME;
+
+const now = new Date();
+document.getElementById("today").textContent =
+  `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${WEEK[now.getDay()]}요일`;
+
+const sorted = [...NOTICES].sort((a,b) => toDate(b.date) - toDate(a.date));
+
+/* 가장 가까운 예정 일정 */
+const upcoming = sorted
+  .filter(n => n.due && daysLeft(n.due) >= 0)
+  .sort((a,b) => daysLeft(a.due) - daysLeft(b.due))[0];
+
+if (upcoming){
+  const left = daysLeft(upcoming.due);
+  const el = document.getElementById("next-dday");
+  el.textContent = left === 0 ? "D-DAY" : "D-" + left;
+  if (left <= 3) el.classList.add("near");
+  document.getElementById("next-title").textContent = upcoming.title;
+  document.getElementById("next").hidden = false;
+}
+
+/* 분류 탭 */
+const tags = ["전체", ...new Set(sorted.map(n => n.tag).filter(Boolean))];
+const tabs = document.getElementById("tabs");
+let active = "전체";
+
+tags.forEach(t => {
+  const b = document.createElement("button");
+  b.className = "tab";
+  b.type = "button";
+  b.textContent = t;
+  b.setAttribute("aria-pressed", String(t === active));
+  b.addEventListener("click", () => {
+    active = t;
+    tabs.querySelectorAll(".tab").forEach(c =>
+      c.setAttribute("aria-pressed", String(c.textContent === active)));
+    draw();
+  });
+  tabs.appendChild(b);
+});
+
+/* 목록 */
+const list = document.getElementById("list");
+
+function draw(){
+  const rows = active === "전체" ? sorted : sorted.filter(n => n.tag === active);
+  list.innerHTML = "";
+
+  if (!rows.length){
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = active + " 항목이 없습니다.";
+    list.appendChild(li);
+    return;
+  }
+
+  rows.forEach((n, i) => {
+    const d = toDate(n.date);
+    const left = n.due ? daysLeft(n.due) : null;
+    const urgent = n.urgent || (left !== null && left >= 0 && left <= 3);
+
+    let ddayText = "";
+    if (left !== null){
+      if (left > 0) ddayText = "D-" + left;
+      else if (left === 0) ddayText = "D-DAY";
+      else ddayText = "종료";
+    }
+
+    const items = (n.items || []).map((it, j) => `
+      <li>
+        <input type="checkbox" id="c${i}-${j}">
+        <label for="c${i}-${j}"><span>${esc(it)}</span></label>
+      </li>`).join("");
+
+    const li = document.createElement("li");
+    li.className = "row" + (urgent ? " is-urgent" : "");
+    li.style.animationDelay = Math.min(i * 40, 240) + "ms";
+    li.innerHTML = `
+      <div class="rail">
+        <span class="d">${pad(d.getMonth()+1)}.${pad(d.getDate())}</span>
+        <span class="w">${WEEK[d.getDay()]}</span>
+      </div>
+      <div class="body">
+        <div class="meta">
+          ${n.tag ? `<span class="tag">${esc(n.tag)}</span>` : ""}
+          ${n.tag && ddayText ? `<span class="sep">/</span>` : ""}
+          ${ddayText ? `<span class="dday">${ddayText}</span>` : ""}
+        </div>
+        <h2>${esc(n.title)}</h2>
+        ${n.body ? `<p>${esc(n.body)}</p>` : ""}
+        ${items ? `<ul class="items">${items}</ul>` : ""}
+      </div>`;
+    list.appendChild(li);
+  });
+}
+
+draw();
+document.getElementById("foot").textContent = "LAST UPDATED " + BUILT_AT;
+</script>
+</body>
+</html>
